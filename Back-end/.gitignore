@@ -1,0 +1,16 @@
+/node_modules
+.env
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+build/
+coverage/
+*.log
+*.pem
+*.key
+*.pfx
+.DS_Store
+.idea/
+.vscode/*.local.json

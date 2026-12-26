@@ -1,0 +1,30 @@
+const Team = require("../models/Team");
+
+exports.getTeams = async (req, res) => {
+  const search = req.query.search?.replace(/[^a-zA-Z0-9 ]/g, char => "\\" + char);
+
+  const query = search
+    ? {
+      $or: [
+        { team_name: { $regex: search, $options: "i" } },
+        { company_location: { $regex: search, $options: "i" } }
+      ]
+    }
+    : {};
+
+  const teams = await Team.find(query);
+  res.json(teams);
+};
+
+exports.getTeamById = async (req, res) => {
+  const team = await Team.findById(req.params.id);
+  if (!team) {
+    return res.status(404).json({ message: "Team not found" });
+  }
+  res.json(team);
+};
+
+exports.createTeam = async (req, res) => {
+  const team = await Team.create(req.body);
+  res.status(201).json(team);
+};
