@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # GearGuard
 
 GearGuard helps maintenance coordinators and technicians track equipment failures and scheduled inspections across a shared workplace. A request connects a problem, a target, a team and a scheduled time. The dashboard, calendar and Kanban board read the same records.
@@ -250,3 +251,6 @@ Captured in Edge against a temporary MongoDB database with sample maintenance re
 | Calendar | Request form |
 |---|---|
 | ![Calendar](docs/screenshots/maintenancecalendar.png) | ![Request form](docs/screenshots/createrequest.png) |
+=======
+# Gear-Guard
+>>>>>>> 941145f7dce8d18ae26b195e67f46738709be570
