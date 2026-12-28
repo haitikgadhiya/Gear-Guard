@@ -1,58 +1,111 @@
-<<<<<<< HEAD
 # GearGuard
 
-GearGuard helps maintenance coordinators and technicians track equipment failures and scheduled inspections across a shared workplace. A request connects a problem, a target, a team and a scheduled time. The dashboard, calendar and Kanban board read the same records.
+**Schedule preventive inspections, assign repairs and track work orders from one maintenance board.**
 
-Built for the Odoo × Adani University Hackathon '26 by Het Limbani, Anuj Raval, Sahil Dobaria and Tirth Panchal.
+[![GitHub](https://img.shields.io/badge/GitHub-Gear--Guard-181717?logo=github)](https://github.com/haitikgadhiya/Gear-Guard)
+![Node.js](https://img.shields.io/badge/Node.js-22.12%2B-356635?logo=nodedotjs)
+![React](https://img.shields.io/badge/React-19-20232a?logo=react)
+![Express](https://img.shields.io/badge/Express-5-333333?logo=express)
+![MongoDB](https://img.shields.io/badge/MongoDB-Mongoose_9-116149?logo=mongodb&logoColor=white)
+
+GearGuard gives maintenance coordinators and technicians a shared record of work across equipment and work centers. When a pump needs inspection, a coordinator can schedule the job, assign a team and record instructions. Technicians can find it on the calendar and update its status on the board. The dashboard shows which jobs still need attention.
+
+![GearGuard dashboard with maintenance activity and workspace counts](docs/screenshots/dashboard.png)
+
+## Contents
+
+[Features](#features) · [Screenshots](#screenshots) · [Quick start](#quick-start) · [First request](#first-request) · [Architecture](#architecture) · [Repository map](#repository-map) · [Data model](#data-model) · [HTTP API](#http-api) · [Security](#security) · [Testing](#testing) · [Deployment](#deployment) · [Troubleshooting](#troubleshooting) · [Future improvements](#future-improvements) · [Contributing](#contributing) · [Credits](#credits) · [License](#license)
+
+## Features
+
+| Workspace | What you can do |
+|---|---|
+| Dashboard | Search by subject, requester or technician. See priority 3, in-progress, new and overdue counts across the entire workspace. |
+| Request form | Choose corrective or preventive work, enter an asset manually or select a target, and add a schedule, duration, priority and instructions. The tab retains your draft while you browse teams. |
+| Maintenance board | Drag cards between **New**, **In Progress**, **Repaired** and **Scrap**. Open a request to review details or change the assignment. |
+| Calendar | Browse scheduled work by day to see which jobs fall on the same date. |
+| Directories | Search equipment locally, query teams and work centers through the API, create teams and bulk-load equipment via HTTP. |
+
+**How the dashboard counts work.** Search filters the activity list only. A job is overdue if its scheduled time has passed and its status is `new` or `in_progress`. The critical count includes every priority 3 request, even after repair.
+
+## Screenshots
+
+<details>
+<summary>View the sign-in flow, request form, calendar and board</summary>
+
+| Welcome page | Account sign-in |
+|---|---|
+| ![GearGuard landing page](docs/screenshots/landing.png) | ![Login form](docs/screenshots/login.png) |
+| **Schedule and assign a request** | **Check the schedule by day** |
+| ![Request form](docs/screenshots/createrequest.png) | ![Maintenance calendar](docs/screenshots/maintenancecalendar.png) |
+
+![Maintenance requests grouped by status on the Kanban board](docs/screenshots/maintenance.png)
+
+[Browse the original hackathon screenshots](SS/)
+
+</details>
 
 ## Quick start
 
-Use Git, Node.js 22.12+ (tested with 24.20), npm and a reachable MongoDB database. Run commands from the Git root containing `Back-end` and `Front-end`. No Python, AI service, mail provider or migration runner is required.
+Install Git, **Node.js 22.12.0 or newer** and npm. Start a local MongoDB server or prepare a hosted database that allows connections from your machine. The database account needs permission to read, write and create indexes.
+
+### 1. Clone and install
+
+Run these commands in PowerShell. On macOS or Linux use `npm` in place of `npm.cmd`.
 
 ```powershell
-git clone --branch Het https://github.com/HetLimbani-learnerboy/GearGuard-HL.git
-cd GearGuard-HL
+git clone https://github.com/haitikgadhiya/Gear-Guard.git
+cd Gear-Guard
 npm.cmd ci --prefix Back-end
 npm.cmd ci --prefix Front-end
+```
+
+### 2. Configure the environment
+
+Copy each template once from the repository root. Keep existing local settings if you already have them.
+
+```powershell
 if (!(Test-Path Back-end/.env)) { Copy-Item Back-end/.env.example Back-end/.env }
 if (!(Test-Path Front-end/.env)) { Copy-Item Front-end/.env.example Front-end/.env }
 ```
 
-Start MongoDB or configure a private connection in `Back-end/.env`. In separate terminals at the Git root run `npm.cmd --prefix Back-end start` and `npm.cmd --prefix Front-end run dev`. Open [GearGuard](http://localhost:5173) and check [API readiness](http://localhost:3021/). The [API reference](#http-api) is in this file.
+On macOS or Linux use `cp -n Back-end/.env.example Back-end/.env` and `cp -n Front-end/.env.example Front-end/.env`.
 
-<details>
-<summary>Environment, database initialization and verification commands</summary>
+| File | Variable | Local example | Purpose |
+|---|---|---|---|
+| `Back-end/.env` | `MONGO_URI` | `mongodb://127.0.0.1:27017/gearguard` | Connection string including database name |
+| `Back-end/.env` | `PORT` | `3021` | Express listener |
+| `Front-end/.env` | `VITE_API_URL` | `http://localhost:3021/api` | Public API base including `/api` |
 
-On macOS/Linux use `npm` in place of `npm.cmd` and copy the templates with `cp -n Back-end/.env.example Back-end/.env` and `cp -n Front-end/.env.example Front-end/.env`.
+Keep database credentials private. Vite embeds its public settings in the browser bundle. Restart the affected process after editing a file.
 
-| File | Variable | Development value |
-|---|---|---|
-| Back-end/.env | MONGO_URI | mongodb://127.0.0.1:27017/gearguard |
-| Back-end/.env | PORT | 3021 |
-| Front-end/.env | VITE_API_URL | http://localhost:3021/api |
+### 3. Start both services
 
-Use a database user with access to the selected database and its indexes. For hosted MongoDB allow the application host in the network settings. Mongoose initializes collections and indexes automatically. Existing users sign in again to populate session fields. No seed script or versioned migrations exist. Start with an empty database, register and create a team through **New Request → Find Team**. Work centers must already exist in MongoDB or be imported into `workcenters` by an operator. Equipment supports bulk upload via HTTP.
-
-The Vite value is public and compiled into the bundle. Restart Vite after changes and rebuild before deployment. Serve the SPA with a fallback to index.html for direct route navigation.
+In one terminal at the repository root, start the API with file watching.
 
 ```powershell
-npm.cmd --prefix Back-end run lint
-npm.cmd --prefix Back-end test
-npm.cmd --prefix Front-end run lint
-npm.cmd --prefix Front-end run build
-npm.cmd --prefix Front-end run preview
+npm.cmd --prefix Back-end run dev
 ```
 
-Backend lint checks server syntax and loads the Express module graph. The Node integration test starts a disposable mongod and downloads a platform binary on first use (MongoDB 7.0.14, about 592 MB on Windows). Allow network access and disk space for the archive and extracted executable. The frontend uses ESLint and Vite. Preview serves the production bundle, usually on port 4173.
+Wait for `MongoDB connected`. Visit [the API root](http://localhost:3021/) and check for `GearGuard Backend Running`. In a second terminal at the same root, start Vite.
 
-</details>
+```powershell
+npm.cmd --prefix Front-end run dev
+```
 
-## How to use GearGuard
+Open [GearGuard](http://localhost:5173/) or the URL printed by Vite if that port is occupied.
 
-1. Register or log in. Search dashboard activity by subject, requester or technician. Counts cover the whole workspace, including priority 3 requests, in-progress work, new requests and overdue unfinished work.
-2. Open **New Request**. Enter an equipment name or choose a serial number to fill the category and available location or select a work center. Pick a team to fill technician names and company location. The draft survives navigation within the browser tab. Set a scheduled time, duration, priority and instructions, then publish.
-3. Drag a card between New, In Progress, Repaired and Scrap. Open a request to review details or change its team and confirm. Use the calendar to inspect scheduled work by day.
-4. Browse equipment, work centers and teams from the sidebar. Equipment search runs in the browser. Team and work center searches run on the API.
+## First request
+
+An empty database needs no migration or seed command. Mongoose initializes the collections and indexes. You can try the full workflow with a manually entered equipment name.
+
+1. Register and open **New Request**. Enter a subject such as **Inspect pump bearings**.
+2. Choose equipment and enter a name, location and category. If equipment has already been imported, select a serial number to populate available details.
+3. Use **Find Team** to create and select a team with a member and company location. Return to the draft and check the technician and company fields.
+4. Choose **Preventive**, set the request date, scheduled time, duration and priority, then add instructions and select **Publish Request**.
+5. Find the job on the calendar. Drag its card to **In Progress**, reload the board to verify the change, then mark it **Repaired** when complete.
+
+Work centers are read-only through the API. To use that target, an operator can import records into `workcenters` following the [WorkCenter schema](Back-end/models/WorkCenter.js).
 
 ## Architecture
 
@@ -78,25 +131,34 @@ flowchart LR
   M --> DB[(MongoDB)]
 ```
 
-```mermaid
-sequenceDiagram
-  participant B as Browser tab
-  participant E as Express
-  participant D as MongoDB
-  B->>E: POST /api/login
-  E->>D: Find user by email
-  D-->>E: Account with bcrypt hash
-  E->>E: Compare password and generate token
-  E->>D: Store token digest and expiry
-  E-->>B: User profile and token
-  B->>E: GET /api/maintenance with bearer token
-  E->>D: Check digest and expiry
-  alt Valid session
-    E->>D: Find scheduled requests
-    E-->>B: JSON array
-  else Invalid or expired
-    E-->>B: HTTP 401
-  end
+The React client uses `ProtectedRoute.jsx` for navigation and `api.js` for authenticated fetches. Express checks sessions independently before routing operational requests to controllers. The dashboard, board and calendar query the same maintenance collection.
+
+## Repository map
+
+```text
+.
+├── .gitignore, README.md
+├── Back-end/
+│   ├── .env.example, .gitignore, package.json, package-lock.json
+│   ├── server.js, db.js, app.js       startup, connection and HTTP middleware
+│   ├── access.js, recovery.js         sessions and operator recovery
+│   ├── api.test.js                    isolated integration test
+│   ├── routes/                        users, auth, forgot, equipment, teams,
+│   │                                  work centers, maintenance and requests
+│   ├── controllers/                   handlers for the eight route modules
+│   └── models/                        Usermodel, Team, Equipment, WorkCenter, Maintenance
+├── Front-end/
+│   ├── .env.example, .gitignore, package.json, package-lock.json
+│   ├── index.html, vite.config.js, eslint.config.js
+│   ├── public/                        static assets
+│   └── src/
+│       ├── main.jsx, App.jsx, ProtectedRoute.jsx, api.js
+│       ├── App.css, index.css
+│       ├── assets/                    illustrations and icons
+│       └── Component/                 auth, navigation, dashboard, request form,
+│                                      board, detail, calendar, directories and CSS
+├── SS/                                original project captures
+└── docs/screenshots/                  current browser captures
 ```
 
 ## Data model
@@ -146,37 +208,9 @@ erDiagram
   EQUIPMENTS o|..o{ MAINTENANCES : targeted
 ```
 
-## Repository map
-
-```text
-.
-├── .gitignore, README.md
-├── Back-end/
-│   ├── .env.example, .gitignore, package.json, package-lock.json
-│   ├── server.js, db.js, app.js       startup, connection and HTTP middleware
-│   ├── access.js, recovery.js         sessions and operator recovery
-│   ├── api.test.js                    isolated integration test
-│   ├── routes/                        users, auth, forgot, equipment, teams,
-│   │                                  work centers, maintenance and requests
-│   ├── controllers/                   handlers for the eight route modules
-│   └── models/                        Usermodel, Team, Equipment, WorkCenter, Maintenance
-├── Front-end/
-│   ├── .env.example, .gitignore, package.json, package-lock.json
-│   ├── index.html, vite.config.js, eslint.config.js
-│   ├── public/                        static assets
-│   └── src/
-│       ├── main.jsx, App.jsx, ProtectedRoute.jsx, api.js
-│       ├── App.css, index.css
-│       ├── assets/                    illustrations and icons
-│       └── Component/                 auth, navigation, dashboard, request form,
-│                                      board, detail, calendar, directories and CSS
-├── SS/                                original project captures
-└── docs/screenshots/                  current browser captures
-```
-
 ## HTTP API
 
-Use JSON for writes. The public root returns plain text `GearGuard Backend Running`. All paths below are relative to `/api`. Except for the four account operations, send `Authorization: Bearer <token>`. Signup and login return a profile and a 12-hour token. A subsequent login replaces it. The browser keeps it in session storage. Logout clears local state. A previously copied token remains valid until expiry, another login or password reset.
+Use JSON for writes. The public root returns plain text `GearGuard Backend Running`. All paths below are relative to `/api`. Except for the four account operations, send `Authorization: Bearer <token>`. Use the token returned by signup or login. Supply a MongoDB ObjectId for `:id` and pass optional searches as `?search=Pump` (up to 100 characters).
 
 | Method and path | Input | Result |
 |---|---|---|
@@ -212,7 +246,7 @@ Content-Type: application/json
 {"name":"Morgan","subject":"Inspect bearings","maintenanceFor":"equipment","type":"preventive","team":"Service","scheduledDate":"2027-01-12T09:00:00Z"}
 ```
 
-The six fields above are required. Optional fields include selectedTarget, address, category, requestDate, technician, duration, priority (0–3), company, notes, instructions and status. A 201 response includes the submitted fields, timestamps, an ObjectId and defaults. Example excerpt
+The API requires the six fields above. The browser form also asks for scheduling and assignment details, location, category and instructions. Optional fields include selectedTarget, address, category, requestDate, technician, duration, priority (0–3), company, notes, instructions and status. A 201 response includes the submitted fields, timestamps, an ObjectId and defaults. For example, the response includes these fields.
 
 ```json
 {"subject":"Inspect bearings","status":"new","priority":0,"team":"Service"}
@@ -226,31 +260,80 @@ Errors include a message. Check 400 for invalid input, 401 for failed authentica
 
 </details>
 
-## Operations and troubleshooting
+## Security
 
-- **Recovery** — An operator must verify identity independently, then run `npm.cmd --prefix Back-end run recovery -- person@example.org` and deliver the code privately. It expires after 15 minutes and works once. The Forgot Password page accepts it. There is no automated email delivery.
-- **Database connection failed** — Check MongoDB availability, URI encoding, database permissions and network access. The server waits for a successful connection before listening.
-- **API unavailable** — Confirm the root URL responds and the public client base ends in /api. Check for port conflicts and restart Vite.
-- **Empty directories** — New databases contain no demonstration data. Create a team before assigning a request. Import work centers separately.
-- **Install errors** — Verify Node and npm versions, then run npm ci in the affected package. On Windows use npm.cmd if PowerShell blocks npm.ps1.
-- **Production scope** — Registration is open and all accounts share access to all operational records. Use a trusted environment. Before wider deployment add enrollment controls, authorization by role, rate limiting, server-side logout and HTTPS.
-- **Future development** — Add durable asset and team references, migration tooling, browser regression tests and work-center import validation.
+- Registration and reset require at least eight characters and at most 72 bytes. The server validates email format and hashes passwords with bcrypt at cost 10.
+- Signup and login issue a random 32-byte bearer token. MongoDB stores its SHA-256 digest and a 12-hour expiry. A new login replaces the previous session.
+- The browser keeps the token in `sessionStorage` and redirects to login on a protected API `401`. Logout clears the tab's session storage. A copied token can still work until expiry, another login or password reset.
+- Express checks record IDs and search length. Mongoose validates status values, nonnegative duration and priority from 0 to 3.
 
-## Screenshots
+### Password recovery
 
-Captured in Edge against a temporary MongoDB database with sample maintenance records. The original hackathon images remain in [SS](SS/).
+An operator must verify the account owner's identity independently. Run the following from the repository root with the verified email address.
 
-| Landing | Login |
+```powershell
+npm.cmd --prefix Back-end run recovery -- person@example.org
+```
+
+Deliver the printed code privately. It works once for 15 minutes through **Forgot Password**. A successful reset invalidates the session. The app does not send email.
+
+## Testing
+
+```powershell
+npm.cmd --prefix Back-end run lint
+npm.cmd --prefix Back-end test
+npm.cmd --prefix Front-end run lint
+npm.cmd --prefix Front-end run build
+```
+
+The backend lint script checks server syntax and loads the Express app. [The Node integration test](Back-end/api.test.js) starts an isolated MongoDB 7.0.14 process and an HTTP listener on a temporary port. It exercises registration, session checks, directory lookups, equipment import, maintenance updates, dashboard counts and single-use recovery. The first run may download the MongoDB binary.
+
+The frontend has ESLint and a Vite build check. Use the [first request walkthrough](#first-request) for a manual browser check. There is no frontend test script.
+
+## Deployment
+
+> [!WARNING]
+> Registration is open, CORS is permissive and every signed-in account can access the same operational data. Restrict access to trusted users before loading real records. Coordinators and technicians describe how people use the app. The server gives them identical permissions.
+
+The repository provides build and start scripts. Hosting and process management are up to the operator.
+
+1. Configure `MONGO_URI` and `PORT` on the API host. Install runtime dependencies with `npm.cmd ci --omit=dev --prefix Back-end` and run `npm.cmd --prefix Back-end start` behind HTTPS.
+2. On the build host, install frontend dependencies including development tools. Set `VITE_API_URL` to the browser-accessible HTTPS API address ending in `/api` before running `npm.cmd --prefix Front-end run build`.
+3. Serve `Front-end/dist/` from a static host. Route client-side paths such as `/dashboard` back to `index.html`. If sharing a host, forward `/api` requests to Express first.
+4. Check the API root and reload a signed-in dashboard directly to verify routing. Rebuild the client whenever the API address changes.
+
+For local inspection of the built client, run `npm.cmd --prefix Front-end run preview` and use the printed URL, typically http://localhost:4173.
+
+## Troubleshooting
+
+| Symptom | What to check |
 |---|---|
-| ![Landing page](docs/screenshots/landing.png) | ![Login form](docs/screenshots/login.png) |
+| PowerShell blocks `npm.ps1` | Use `npm.cmd` and check `node -v` against the minimum version. |
+| API exits before listening | Verify `Back-end/.env`, the MongoDB service, connection string and network permissions. The server allows eight seconds for database selection. |
+| Browser cannot reach the API | Test the API root, match the port in both environment files, include `/api` and restart Vite. |
+| Session unexpectedly expires | Sign in again. A login in another tab or device replaces the account's token. |
+| Equipment or work centers are empty | Import equipment with `POST /api/equipment/bulk` and populate work centers separately. |
+| First integration test stalls | Check download access and free disk space for the MongoDB binary. |
 
-| Dashboard | Kanban board |
-|---|---|
-| ![Dashboard](docs/screenshots/dashboard.png) | ![Maintenance board](docs/screenshots/maintenance.png) |
+## Future improvements
 
-| Calendar | Request form |
-|---|---|
-| ![Calendar](docs/screenshots/maintenancecalendar.png) | ![Request form](docs/screenshots/createrequest.png) |
-=======
-# Gear-Guard
->>>>>>> 941145f7dce8d18ae26b195e67f46738709be570
+Suggested extensions include role-based permissions, controlled enrollment, rate limits, server-side logout, stable asset and team references, validated work-center imports and automated browser tests.
+
+## Contributing
+
+1. Fork the repository and clone your fork. Create a branch with `git switch -c feature/calendar-filter`.
+2. Make a focused change. Update the documentation and add regression coverage where applicable.
+3. Run the [checks](#testing), review `git diff` and stage only the intended files. Keep local environment files out of commits.
+4. Commit with a descriptive message, push with `git push -u origin HEAD` and open a pull request against `main`. Describe the change and checks performed. Include screenshots for UI changes.
+
+## Credits
+
+[Haitik Gadhiya](https://github.com/haitikgadhiya) is the contributor recorded in this repository's Git history.
+
+The original project documentation credits **Het Limbani, Anuj Raval, Sahil Dobaria and Tirth Panchal** for building GearGuard at the Odoo × Adani University Hackathon '26.
+
+Thanks to the maintainers of @hello-pangea/dnd for the board's drag-and-drop support and mongodb-memory-server-core for isolated database testing.
+
+## License
+
+No license file is included. Contact the repository owner for reuse or redistribution terms.
