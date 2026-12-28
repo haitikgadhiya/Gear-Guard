@@ -1,57 +1,86 @@
+<div align="center">
+
 # GearGuard
 
-**Schedule preventive inspections, assign repairs and track work orders from one maintenance board.**
+**Equipment maintenance and repair scheduling**
 
-![Developed on Windows](https://img.shields.io/badge/Developed_on-Windows-0078D4)
-![Node.js](https://img.shields.io/badge/Node.js-22.12%2B-356635?logo=nodedotjs)
-![React](https://img.shields.io/badge/React-19-20232a?logo=react)
-![Express](https://img.shields.io/badge/Express-5-333333?logo=express)
-![MongoDB](https://img.shields.io/badge/MongoDB-Mongoose_9-116149?logo=mongodb&logoColor=white)
+![Windows](https://img.shields.io/badge/Developed_on-Windows-0078D4?style=flat-square)
+![React](https://img.shields.io/badge/React-19-20232A?style=flat-square&logo=react)
+![Node.js](https://img.shields.io/badge/Node.js-22.12%2B-356635?style=flat-square&logo=nodedotjs&logoColor=white)
+![Express](https://img.shields.io/badge/Express-5-333333?style=flat-square&logo=express)
+![MongoDB](https://img.shields.io/badge/MongoDB-Mongoose_9-116149?style=flat-square&logo=mongodb&logoColor=white)
 
-GearGuard gives maintenance coordinators and technicians a shared record of work across equipment and work centers. When a pump needs inspection, a coordinator can schedule the job, assign a team and record instructions. Technicians can find it on the calendar and update its status on the board. The dashboard shows which jobs still need attention.
+[Product tour](#product-tour) &nbsp; · &nbsp; [Run on Windows](#windows-setup) &nbsp; · &nbsp; [Architecture](#architecture) &nbsp; · &nbsp; [API reference](#api-reference)
 
-![GearGuard dashboard with maintenance activity and workspace counts](docs/screenshots/dashboard.png)
+</div>
+
+GearGuard helps maintenance teams answer three questions at the start of a shift. **What needs attention? Who is assigned? When is the work due?** Coordinators schedule inspections and corrective repairs against equipment or work centers. Technicians use the calendar and Kanban board to find jobs and update their status.
+
+![GearGuard dashboard showing maintenance activity and counts for critical, active, pending and overdue requests](docs/screenshots/dashboard.png)
 
 ## Contents
 
-[Features](#features) · [Screenshots](#screenshots) · [Quick start](#quick-start) · [First request](#first-request) · [Architecture](#architecture) · [Repository map](#repository-map) · [Data model](#data-model) · [HTTP API](#http-api) · [Security](#security) · [Testing](#testing) · [Deployment](#deployment) · [Troubleshooting](#troubleshooting) · [Future improvements](#future-improvements) · [Contributing](#contributing) · [License](#license)
-
-## Features
-
-| Workspace | What you can do |
+| For | Jump to |
 |---|---|
-| Dashboard | Search by subject, requester or technician. See priority 3, in-progress, new and overdue counts across the entire workspace. |
-| Request form | Choose corrective or preventive work, enter an asset manually or select a target, and add a schedule, duration, priority and instructions. The tab retains your draft while you browse teams. |
-| Maintenance board | Drag cards between **New**, **In Progress**, **Repaired** and **Scrap**. Open a request to review details or change the assignment. |
-| Calendar | Browse scheduled work by day to see which jobs fall on the same date. |
-| Directories | Search equipment locally, query teams and work centers through the API, create teams and bulk-load equipment via HTTP. |
+| Exploring the app | [Product tour](#product-tour) · [First maintenance request](#first-maintenance-request) |
+| Running locally | [Windows setup](#windows-setup) · [Troubleshooting](#troubleshooting) |
+| Reviewing the code | [Architecture](#architecture) · [Project structure](#project-structure) · [Database design](#database-design) |
+| Integrating the API | [API reference](#api-reference) · [Security and recovery](#security-and-recovery) |
+| Maintaining the project | [Testing](#testing) · [Deployment](#deployment) · [Future improvements](#future-improvements) · [Contributing](#contributing) · [License](#license) |
 
-**How the dashboard counts work.** Search filters the activity list only. A job is overdue if its scheduled time has passed and its status is `new` or `in_progress`. The critical count includes every priority 3 request, even after repair.
+## Product tour
 
-## Screenshots
+A preventive inspection and an unexpected breakdown follow the same workflow. Each request records the target, the assigned team, the schedule and the work instructions.
+
+| 1 · Plan the work | 2 · Check the schedule |
+|---|---|
+| ![New request form](docs/screenshots/createrequest.png) | ![Maintenance calendar](docs/screenshots/maintenancecalendar.png) |
+| Choose **Corrective** or **Preventive**, set priority and duration, then assign a team. | Select a day to review scheduled jobs and spot overlapping work. |
+
+### Track progress on the board
+
+![Kanban board with New, In Progress, Repaired and Scrap columns](docs/screenshots/maintenance.png)
+
+Drag a card to change its status or open the request to update the assignment. The four columns represent available states. The API allows direct moves between them.
+
+### Read the dashboard
+
+Search by subject, requester or technician to narrow the activity list. The summary counts always cover the whole workspace.
+
+| Metric | What counts |
+|---|---|
+| Critical | Every priority 3 request, including completed work |
+| Active | Requests currently in **In Progress** |
+| Pending | Requests still in **New** |
+| Overdue | **New** or **In Progress** requests whose scheduled time has passed |
+
+A new priority 3 job scheduled for yesterday counts toward critical, pending and overdue. Moving it to **Repaired** removes it from pending and overdue while keeping it in the critical count.
 
 <details>
-<summary>View the sign-in flow, request form, calendar and board</summary>
+<summary>View the landing page and sign-in screen</summary>
 
-| Welcome page | Account sign-in |
+| Landing page | Sign in |
 |---|---|
-| ![GearGuard landing page](docs/screenshots/landing.png) | ![Login form](docs/screenshots/login.png) |
-| **Schedule and assign a request** | **Check the schedule by day** |
-| ![Request form](docs/screenshots/createrequest.png) | ![Maintenance calendar](docs/screenshots/maintenancecalendar.png) |
+| ![GearGuard introduction](docs/screenshots/landing.png) | ![Account login form](docs/screenshots/login.png) |
 
-![Maintenance requests grouped by status on the Kanban board](docs/screenshots/maintenance.png)
-
-[Browse additional screenshots](SS/)
+[Additional project screenshots](SS/)
 
 </details>
 
-## Quick start
+## Windows setup
 
-Install Git, **Node.js 22.12.0 or newer** and npm. Start a local MongoDB server or prepare a hosted database that allows connections from your machine. The database account needs permission to read, write and create indexes.
+GearGuard was developed on Windows. The commands below use PowerShell and run from the repository root after cloning.
 
-### 1. Clone and install
+| Prerequisite | Check |
+|---|---|
+| Git for Windows | `git --version` |
+| Node.js 22.12.0 or newer | `node --version` |
+| npm | `npm.cmd --version` |
+| MongoDB | Start a local MongoDB service or prepare a hosted database accessible from your machine. The database user needs read, write and index creation permissions. |
 
-GearGuard was developed on Windows. In GitHub, select **Code → HTTPS** and copy the repository URL. Open PowerShell in the folder where you want to keep the project and paste the URL when prompted.
+### 1. Install dependencies
+
+On GitHub, copy the HTTPS URL from **Code**. Open PowerShell in the folder where you want to store the project. If you already have the repository open, run only the two `npm.cmd ci` commands from its root.
 
 ```powershell
 $repositoryUrl = Read-Host "Repository HTTPS URL"
@@ -94,75 +123,89 @@ npm.cmd --prefix Front-end run dev
 
 Open [GearGuard](http://localhost:5173/) or the URL printed by Vite if that port is occupied.
 
-## First request
+## First maintenance request
 
-An empty database needs no migration or seed command. Mongoose initializes the collections and indexes. You can try the full workflow with a manually entered equipment name.
+Start with an empty database. Mongoose initializes collections and indexes automatically. This walkthrough uses manual equipment entry so you can try the application before importing a directory.
 
-1. Register and open **New Request**. Enter a subject such as **Inspect pump bearings**.
-2. Choose equipment and enter a name, location and category. If equipment has already been imported, select a serial number to populate available details.
-3. Use **Find Team** to create and select a team with a member and company location. Return to the draft and check the technician and company fields.
-4. Choose **Preventive**, set the request date, scheduled time, duration and priority, then add instructions and select **Publish Request**.
-5. Find the job on the calendar. Drag its card to **In Progress**, reload the board to verify the change, then mark it **Repaired** when complete.
+1. **Create an account.** Register, open **New Request** and enter **Inspect pump bearings** as the subject.
+2. **Identify the asset.** Choose equipment, enter **Pump 04**, and fill in its location, category and request date. Selecting an existing serial number fills the category and location when available.
+3. **Assign a team.** Open **Find Team → Add New Team**. Enter a team, member and company location. Choose **Save New Team**, select the team and click **Continue Selection**. The draft stays in the current browser tab.
+4. **Schedule the inspection.** Select **Preventive**, choose a time, enter the duration and priority, and add instructions. Click **Publish Request**.
+5. **Verify the result.** Check the scheduled day on the calendar. Move the card to **In Progress** and reload the board to confirm the change persisted. Mark the job **Repaired** when finished.
 
-Work centers are read-only through the API. To use that target, an operator can import records into `workcenters` following the [WorkCenter schema](Back-end/models/WorkCenter.js).
+### Populate the directories
+
+| Directory | How to add records | How to find them |
+|---|---|---|
+| Teams | Use **Find Team** or `POST /api/teams` | Search by team or company location |
+| Equipment | Upload a JSON array to `POST /api/equipment/bulk` | Filter in the browser or choose a serial number on the request form |
+| Work centers | Import records into `workcenters` using the [schema](Back-end/models/WorkCenter.js). The API provides read access only. | Search by work center, code or tag |
 
 ## Architecture
 
-| Layer | Implementation |
-|---|---|
-| Browser | JavaScript, JSX, CSS, React 19, React Router 7, @hello-pangea/dnd |
-| HTTP | Fetch, JSON, Express 5, CORS |
-| Runtime | Node.js, CommonJS, dotenv, bcrypt, node:crypto |
-| Persistence | MongoDB, Mongoose 9 |
-| Development | npm lockfiles, Vite 7, ESLint 9, node:test, mongodb-memory-server-core |
+The browser renders the application and keeps the current draft and session in tab storage. Express handles authentication and input checks. Controllers use Mongoose to read and update the MongoDB records shared by the dashboard, calendar and board.
 
 ```mermaid
 flowchart LR
-  UI[React routes] --> API[api.js and Fetch]
-  API --> E[Express app]
-  E --> A[Account routes]
-  E --> S[Session check]
-  S --> R[Maintenance and directory routes]
-  R --> C[Controllers]
-  A --> C
-  C --> M[Mongoose models]
-  S --> M
-  M --> DB[(MongoDB)]
+  subgraph Browser
+    UI[React pages] --> Client[Fetch client]
+  end
+  subgraph Server
+    API[Express API] --> Account[Account routes]
+    API --> Guard[Session check]
+    Guard --> Operations[Maintenance and directory routes]
+    Account --> Models[Mongoose models]
+    Operations --> Models
+    Guard --> Models
+  end
+  Client -->|HTTP and JSON| API
+  Models --> DB[(MongoDB)]
 ```
 
-The React client uses `ProtectedRoute.jsx` for navigation and `api.js` for authenticated fetches. Express checks sessions independently before routing operational requests to controllers. The dashboard, board and calendar query the same maintenance collection.
+| Layer | Technology | Responsibility |
+|---|---|---|
+| Interface | React 19, React Router 7, CSS | Page rendering, navigation and protected screens |
+| Board | `@hello-pangea/dnd` | Drag-and-drop status updates |
+| API | Node.js, Express 5, Fetch, CORS | JSON requests, routing and middleware |
+| Authentication | bcrypt, `node:crypto` | Password hashing, session tokens and recovery codes |
+| Storage | MongoDB, Mongoose 9 | Document schemas, validation, indexes and queries |
+| Tooling | npm, dotenv, Vite 7, ESLint 9 | Dependencies, environment settings, builds and linting |
+| Integration tests | `node:test`, `mongodb-memory-server-core` | HTTP checks against a disposable database |
 
-## Repository map
+## Project structure
 
 ```text
-.
-├── .gitignore, README.md
+Gear-Guard/
 ├── Back-end/
-│   ├── .env.example, .gitignore, package.json, package-lock.json
-│   ├── server.js, db.js, app.js       startup, connection and HTTP middleware
-│   ├── access.js, recovery.js         sessions and operator recovery
-│   ├── api.test.js                    isolated integration test
-│   ├── routes/                        users, auth, forgot, equipment, teams,
-│   │                                  work centers, maintenance and requests
-│   ├── controllers/                   handlers for the eight route modules
-│   └── models/                        Usermodel, Team, Equipment, WorkCenter, Maintenance
+│   ├── server.js           Load configuration and start the listener
+│   ├── db.js               Connect to MongoDB
+│   ├── app.js              Mount middleware and routes
+│   ├── access.js           Validate accounts and sessions
+│   ├── recovery.js         Issue a one-time reset code
+│   ├── routes/             Map HTTP methods and paths
+│   ├── controllers/        Process requests and build responses
+│   ├── models/             Define the five Mongoose schemas
+│   └── api.test.js         Exercise the API over HTTP
 ├── Front-end/
-│   ├── .env.example, .gitignore, package.json, package-lock.json
-│   ├── index.html, vite.config.js, eslint.config.js
-│   ├── public/                        static assets
+│   ├── index.html          Browser entry point
+│   ├── vite.config.js      Vite and React configuration
 │   └── src/
-│       ├── main.jsx, App.jsx, ProtectedRoute.jsx, api.js
-│       ├── App.css, index.css
-│       ├── assets/                    illustrations and icons
-│       └── Component/                 auth, navigation, dashboard, request form,
-│                                      board, detail, calendar, directories and CSS
-├── SS/                                original project captures
-└── docs/screenshots/                  current browser captures
+│       ├── main.jsx        Mount the React application
+│       ├── App.jsx         Define browser routes
+│       ├── ProtectedRoute.jsx
+│       ├── api.js          Attach tokens and handle API errors
+│       ├── Component/      Screens, navigation, forms and styles
+│       └── assets/         Illustrations and icons
+├── docs/screenshots/       Images used in this guide
+├── SS/                     Additional screenshots
+└── README.md
 ```
 
-## Data model
+Each application has its own `package.json`, `package-lock.json` and `.env.example`. See the [backend scripts](Back-end/package.json) and [frontend scripts](Front-end/package.json).
 
-The five collections use MongoDB ObjectIds. Relationships below describe matching text fields. Names are snapshots without foreign-key constraints or automatic updates. A request can also name an asset manually. Users authenticate separately from the requester name.
+## Database design
+
+Each document has a MongoDB `_id`. Maintenance requests store team, technician and target values as text. The diagram shows logical associations. Renaming a directory entry leaves existing request text unchanged. A manually entered target may have no directory record.
 
 ```mermaid
 erDiagram
@@ -207,34 +250,43 @@ erDiagram
   EQUIPMENTS o|..o{ MAINTENANCES : targeted
 ```
 
-## HTTP API
+The `users` collection handles authentication independently. The request's `name` field records the requester as entered on the form.
 
-Use JSON for writes. The public root returns plain text `GearGuard Backend Running`. All paths below are relative to `/api`. Except for the four account operations, send `Authorization: Bearer <token>`. Use the token returned by signup or login. Supply a MongoDB ObjectId for `:id` and pass optional searches as `?search=Pump` (up to 100 characters).
+## API reference
 
-| Method and path | Input | Result |
+The local API base is `http://localhost:3021/api`. Send JSON bodies with `Content-Type: application/json`. The public health check, `GET http://localhost:3021/`, returns the plain text `GearGuard Backend Running`.
+
+### Public account routes
+
+| Method | Path | JSON fields | Result |
+|---|---|---|---|
+| POST | `/users` | `username`, `email`, `password` | 201 · Profile and token |
+| POST | `/login` | `email`, `password` | 200 · Profile and token |
+| POST | `/check-email` | `email` | Recovery instructions |
+| POST | `/reset-password` | `email`, `code`, `password` | Change password and invalidate the session |
+
+### Authenticated routes
+
+Send `Authorization: Bearer <token>` with every request below. Replace `:id` with a MongoDB ObjectId. Searchable lists accept `?search=Pump` with a maximum of 100 characters.
+
+| Method | Path | Purpose |
 |---|---|---|
-| POST /users | username, email, password | 201 user and token |
-| POST /login | email, password | 200 user and token |
-| POST /check-email | email | Generic recovery guidance |
-| POST /reset-password | email, code, password | Changes password and invalidates session |
-| GET /teams | optional search | Team array |
-| POST /teams | team_name, company_location, optional team_members array | 201 team |
-| GET /teams/:id | ObjectId | Team |
-| GET /workcenters | optional search | Work centers sorted by name |
-| GET /workcenters/:id | ObjectId | Work center |
-| GET /equipment | none | Equipment array |
-| POST /equipment/bulk | Array of equipment objects | 201 success and count |
-| GET /maintenance | optional search | Requests sorted by scheduled date |
-| POST /maintenance | Request fields below | 201 saved request |
-| GET /maintenance/dashboard | optional search | requests and stats |
-| GET /maintenance/:id or /requests/:id | ObjectId | Request details |
-| PATCH /maintenance/:id | status | Updated request |
-| PATCH /requests/:id | team, technician | Updated assignment |
+| GET | `/maintenance` | Search subject, requester, technician or category. Results are sorted by scheduled date. |
+| POST | `/maintenance` | Create a request and return the saved document with HTTP 201. |
+| GET | `/maintenance/dashboard` | Return activity newest first and workspace-wide `stats`. |
+| GET | `/maintenance/:id` | Retrieve one maintenance record. |
+| PATCH | `/maintenance/:id` | Update `status`. |
+| GET | `/requests/:id` | Read the same record for the assignment view. |
+| PATCH | `/requests/:id` | Update `team` and `technician`. |
+| GET | `/teams` | List or search teams. |
+| GET | `/teams/:id` | Retrieve a team. |
+| POST | `/teams` | Create a team with `team_name`, `company_location` and an optional `team_members` array. |
+| GET | `/workcenters` | List or search work centers in alphabetical order. |
+| GET | `/workcenters/:id` | Retrieve one work center. |
+| GET | `/equipment` | Retrieve the equipment directory. |
+| POST | `/equipment/bulk` | Insert equipment records and return the inserted count. |
 
-<details>
-<summary>Payloads, responses and error handling</summary>
-
-Example request using the token from signup or login
+### Create a request
 
 ```http
 POST /api/maintenance HTTP/1.1
@@ -242,28 +294,71 @@ Host: localhost:3021
 Authorization: Bearer <token>
 Content-Type: application/json
 
-{"name":"Maintenance Desk","subject":"Inspect bearings","maintenanceFor":"equipment","type":"preventive","team":"Service","scheduledDate":"2027-01-12T09:00:00Z"}
+{
+  "name": "Maintenance Desk",
+  "subject": "Inspect pump bearings",
+  "maintenanceFor": "equipment",
+  "selectedTarget": "Pump 04",
+  "type": "preventive",
+  "team": "Mechanical",
+  "scheduledDate": "2027-01-12T09:00:00Z",
+  "priority": 2
+}
 ```
 
-The API requires the six fields above. The browser form also asks for scheduling and assignment details, location, category and instructions. Optional fields include selectedTarget, address, category, requestDate, technician, duration, priority (0–3), company, notes, instructions and status. A 201 response includes the submitted fields, timestamps, an ObjectId and defaults. For example, the response includes these fields.
+The API requires `name`, `subject`, `maintenanceFor`, `type`, `team` and `scheduledDate`. The browser form collects additional details such as duration, location and instructions. The saved document includes an `_id` and timestamps. An excerpt of the **201 Created** response follows.
 
 ```json
-{"subject":"Inspect bearings","status":"new","priority":0,"team":"Service"}
+{
+  "subject": "Inspect pump bearings",
+  "selectedTarget": "Pump 04",
+  "team": "Mechanical",
+  "priority": 2,
+  "status": "new"
+}
 ```
 
-Update status with `{"status":"in_progress"}`. Allowed values are `new`, `in_progress`, `repaired` and `scrap`. Reassign with `{"team":"Service","technician":"Technician 1"}`.
+<details>
+<summary>Update status, reassign a job or import equipment</summary>
 
-Each equipment entry needs equipmentName, employee, department, serialNumber, technician, equipmentCategory, company and responsible. Serial numbers must be unique. Check existing records before retrying an interrupted bulk upload.
+Use `PATCH /api/maintenance/:id` with one of `new`, `in_progress`, `repaired` or `scrap`.
 
-Errors include a message. Check 400 for invalid input, 401 for failed authentication, 404 for missing records or invalid recovery codes and 409 for duplicate registration.
+```json
+{ "status": "in_progress" }
+```
+
+Use `PATCH /api/requests/:id` to change the assignment.
+
+```json
+{ "team": "Mechanical", "technician": "Technician 1" }
+```
+
+Send an array to `POST /api/equipment/bulk`. Each record needs all eight fields shown below. Use a unique serial number for each asset and check existing records before retrying an interrupted import.
+
+```json
+[
+  {
+    "equipmentName": "Pump 04",
+    "employee": "Operator 1",
+    "department": "Utilities",
+    "serialNumber": "PUMP-004",
+    "technician": "Technician 1",
+    "equipmentCategory": "Mechanical",
+    "company": "Plant A",
+    "responsible": "Shift Supervisor"
+  }
+]
+```
 
 </details>
 
-## Security
+Common responses include `400` for invalid input, `401` for invalid credentials or sessions, `404` for missing records or invalid recovery codes and `409` for duplicate registration.
+
+## Security and recovery
 
 - Registration and reset require at least eight characters and at most 72 bytes. The server validates email format and hashes passwords with bcrypt at cost 10.
 - Signup and login issue a random 32-byte bearer token. MongoDB stores its SHA-256 digest and a 12-hour expiry. A new login replaces the previous session.
-- The browser keeps the token in `sessionStorage` and redirects to login on a protected API `401`. Logout clears the tab's session storage. A copied token can still work until expiry, another login or password reset.
+- The browser keeps the token in `sessionStorage` and redirects to login on a protected API `401`. Logout clears the tab's session storage. A copied token remains usable until expiry, another login or password reset.
 - Express checks record IDs and search length. Mongoose validates status values, nonnegative duration and priority from 0 to 3.
 
 ### Password recovery
@@ -287,12 +382,12 @@ npm.cmd --prefix Front-end run build
 
 The backend lint script checks server syntax and loads the Express app. [The Node integration test](Back-end/api.test.js) starts an isolated MongoDB 7.0.14 process and an HTTP listener on a temporary port. It exercises registration, session checks, directory lookups, equipment import, maintenance updates, dashboard counts and single-use recovery. The first run may download the MongoDB binary.
 
-The frontend has ESLint and a Vite build check. Use the [first request walkthrough](#first-request) for a manual browser check. There is no frontend test script.
+The frontend has ESLint and a Vite build check. Use the [first request walkthrough](#first-maintenance-request) for a manual browser check. There is no frontend test script.
 
 ## Deployment
 
 > [!WARNING]
-> Registration is open, CORS is permissive and every signed-in account can access the same operational data. Restrict access to trusted users before loading real records. Coordinators and technicians describe how people use the app. The server gives them identical permissions.
+> Registration is open, CORS is permissive and every signed-in account can access the same operational data. Restrict access to trusted users before loading real records. Coordinators and technicians describe how people use the app. All accounts have identical permissions.
 
 The repository provides build and start scripts. Hosting and process management are up to the operator.
 
@@ -316,7 +411,9 @@ For local inspection of the built client, run `npm.cmd --prefix Front-end run pr
 
 ## Future improvements
 
-Suggested extensions include role-based permissions, controlled enrollment, rate limits, server-side logout, stable asset and team references, validated work-center imports and automated browser tests.
+- Add role-based permissions, enrollment controls, rate limits and server-side logout.
+- Link requests to stable asset and team IDs while preserving historical labels.
+- Validate work-center imports and automate browser tests for scheduling and reassignment.
 
 ## Contributing
 
