@@ -2,7 +2,7 @@
 
 **Schedule preventive inspections, assign repairs and track work orders from one maintenance board.**
 
-[![GitHub](https://img.shields.io/badge/GitHub-Gear--Guard-181717?logo=github)](https://github.com/haitikgadhiya/Gear-Guard)
+![Developed on Windows](https://img.shields.io/badge/Developed_on-Windows-0078D4)
 ![Node.js](https://img.shields.io/badge/Node.js-22.12%2B-356635?logo=nodedotjs)
 ![React](https://img.shields.io/badge/React-19-20232a?logo=react)
 ![Express](https://img.shields.io/badge/Express-5-333333?logo=express)
@@ -14,7 +14,7 @@ GearGuard gives maintenance coordinators and technicians a shared record of work
 
 ## Contents
 
-[Features](#features) · [Screenshots](#screenshots) · [Quick start](#quick-start) · [First request](#first-request) · [Architecture](#architecture) · [Repository map](#repository-map) · [Data model](#data-model) · [HTTP API](#http-api) · [Security](#security) · [Testing](#testing) · [Deployment](#deployment) · [Troubleshooting](#troubleshooting) · [Future improvements](#future-improvements) · [Contributing](#contributing) · [Credits](#credits) · [License](#license)
+[Features](#features) · [Screenshots](#screenshots) · [Quick start](#quick-start) · [First request](#first-request) · [Architecture](#architecture) · [Repository map](#repository-map) · [Data model](#data-model) · [HTTP API](#http-api) · [Security](#security) · [Testing](#testing) · [Deployment](#deployment) · [Troubleshooting](#troubleshooting) · [Future improvements](#future-improvements) · [Contributing](#contributing) · [License](#license)
 
 ## Features
 
@@ -41,7 +41,7 @@ GearGuard gives maintenance coordinators and technicians a shared record of work
 
 ![Maintenance requests grouped by status on the Kanban board](docs/screenshots/maintenance.png)
 
-[Browse the original hackathon screenshots](SS/)
+[Browse additional screenshots](SS/)
 
 </details>
 
@@ -51,11 +51,12 @@ Install Git, **Node.js 22.12.0 or newer** and npm. Start a local MongoDB server 
 
 ### 1. Clone and install
 
-Run these commands in PowerShell. On macOS or Linux use `npm` in place of `npm.cmd`.
+GearGuard was developed on Windows. In GitHub, select **Code → HTTPS** and copy the repository URL. Open PowerShell in the folder where you want to keep the project and paste the URL when prompted.
 
 ```powershell
-git clone https://github.com/haitikgadhiya/Gear-Guard.git
-cd Gear-Guard
+$repositoryUrl = Read-Host "Repository HTTPS URL"
+git clone "$repositoryUrl" Gear-Guard
+Set-Location .\Gear-Guard
 npm.cmd ci --prefix Back-end
 npm.cmd ci --prefix Front-end
 ```
@@ -68,8 +69,6 @@ Copy each template once from the repository root. Keep existing local settings i
 if (!(Test-Path Back-end/.env)) { Copy-Item Back-end/.env.example Back-end/.env }
 if (!(Test-Path Front-end/.env)) { Copy-Item Front-end/.env.example Front-end/.env }
 ```
-
-On macOS or Linux use `cp -n Back-end/.env.example Back-end/.env` and `cp -n Front-end/.env.example Front-end/.env`.
 
 | File | Variable | Local example | Purpose |
 |---|---|---|---|
@@ -243,7 +242,7 @@ Host: localhost:3021
 Authorization: Bearer <token>
 Content-Type: application/json
 
-{"name":"Morgan","subject":"Inspect bearings","maintenanceFor":"equipment","type":"preventive","team":"Service","scheduledDate":"2027-01-12T09:00:00Z"}
+{"name":"Maintenance Desk","subject":"Inspect bearings","maintenanceFor":"equipment","type":"preventive","team":"Service","scheduledDate":"2027-01-12T09:00:00Z"}
 ```
 
 The API requires the six fields above. The browser form also asks for scheduling and assignment details, location, category and instructions. Optional fields include selectedTarget, address, category, requestDate, technician, duration, priority (0–3), company, notes, instructions and status. A 201 response includes the submitted fields, timestamps, an ObjectId and defaults. For example, the response includes these fields.
@@ -252,7 +251,7 @@ The API requires the six fields above. The browser form also asks for scheduling
 {"subject":"Inspect bearings","status":"new","priority":0,"team":"Service"}
 ```
 
-Update status with `{"status":"in_progress"}`. Allowed values are `new`, `in_progress`, `repaired` and `scrap`. Reassign with `{"team":"Service","technician":"Lee"}`.
+Update status with `{"status":"in_progress"}`. Allowed values are `new`, `in_progress`, `repaired` and `scrap`. Reassign with `{"team":"Service","technician":"Technician 1"}`.
 
 Each equipment entry needs equipmentName, employee, department, serialNumber, technician, equipmentCategory, company and responsible. Serial numbers must be unique. Check existing records before retrying an interrupted bulk upload.
 
@@ -325,14 +324,6 @@ Suggested extensions include role-based permissions, controlled enrollment, rate
 2. Make a focused change. Update the documentation and add regression coverage where applicable.
 3. Run the [checks](#testing), review `git diff` and stage only the intended files. Keep local environment files out of commits.
 4. Commit with a descriptive message, push with `git push -u origin HEAD` and open a pull request against `main`. Describe the change and checks performed. Include screenshots for UI changes.
-
-## Credits
-
-[Haitik Gadhiya](https://github.com/haitikgadhiya) is the contributor recorded in this repository's Git history.
-
-The original project documentation credits **Het Limbani, Anuj Raval, Sahil Dobaria and Tirth Panchal** for building GearGuard at the Odoo × Adani University Hackathon '26.
-
-Thanks to the maintainers of @hello-pangea/dnd for the board's drag-and-drop support and mongodb-memory-server-core for isolated database testing.
 
 ## License
 
